@@ -1,15 +1,17 @@
 from scipy.io import wavfile
 import numpy as np
-import matplotlib.pyplot as plt
 from pathlib import Path
 
 import sys
 import io
 
+RATE = 44100
+
 # Wymuszenie UTF-8 dla standardowego wejścia i wyjścia
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8')
 
+project_dir = Path(__file__).parent
 
 def fade(signal1: np.array, signal2: np.array, fade_time: int = 500):
 
@@ -29,30 +31,33 @@ def fade(signal1: np.array, signal2: np.array, fade_time: int = 500):
 
     return np.concatenate([start, combined, end])
 
-
-
 #WAV FILES
+alfabet_path = Path(f"{project_dir}/alfabet_dict.npz")
 Alfabet = {}
 
-letter = "A"
-rate = 0
-while letter <= "Z":
-    rate, data = wavfile.read(f"sound/16bit/{letter}16.wav")
-    Alfabet[letter] = data
-    letter = chr(ord(letter)+1)
+if False and alfabet_path.exists():
+    with np.load(alfabet_path) as f:
+        Alfabet = {key: f[key] for key in f.files}
+else:
+    letter = "A"
+    while letter <= "Z":
+        RATE, data = wavfile.read(f"sound/16bit/{letter}16.wav")
+        Alfabet[letter] = data
+        letter = chr(ord(letter)+1)
 
-polish = [file for file in Path(__file__).parent.glob("sound/polish_specials/*.wav")]
-for file in polish:
-    rate, data = wavfile.read(file)
-    Alfabet[file.stem] = data
-Alfabet[" "] = np.full_like(Alfabet["A"], 0)
+    polish = [file for file in project_dir.glob("sound/polish_specials/*.wav")]
+    for file in polish:
+        RATE, data = wavfile.read(file)
+        Alfabet[file.stem] = data
+    Alfabet[" "] = np.full_like(Alfabet["A"], 0)
 
+    np.savez_compressed(alfabet_path, **Alfabet)
+    #**Alfabet - dictionary unpacking
 
 
 #INPUT
 in_text = input("Wpisz tekst które mam powiedzieć: ").upper()
 in_text = list(in_text)
-
 
 
 #OUTPUT CREATION
@@ -93,15 +98,12 @@ while i < len(in_text):
         continue
     output.append(Alfabet[key])
 
-#final_signal = np.concatenate(output, axis=0)
-# twarde przejścia
-
+#FINAL OUTPUT
 final_signal = output[0]
 for next_signal in output[1:]:
-    final_signal = fade(final_signal, next_signal, fade_time=200)
+    final_signal = fade(final_signal, next_signal, fade_time=1000)
 
-# Ważne: rzutujemy z powrotem na int16, żeby wavfile nie zgłupiał
+
 final_signal = final_signal.astype(np.int16)
-
-wavfile.write("answer.wav", rate, final_signal)
+wavfile.write("answer.wav", RATE, final_signal)
 

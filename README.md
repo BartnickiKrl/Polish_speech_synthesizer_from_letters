@@ -1,2 +1,3 @@
 # Polish_speech_synthesizer_from_letters
 
+Program wczytuje nagrania pojedynczych liter i łączy je w jedno nagranie na podstawie wpisanego tekstu. Skrypt automatycznie rozpoznaje polskie znaki oraz dwuznaki, takie jak „cz”, „sz” czy „dz”, aby mowa brzmiała poprawnie. Podczas łączenia dźwięków stosowana jest funkcja płynnego przejścia, która nakłada na siebie końce nagrań, co zapobiega powstawaniu trzasków i przerw. Dla oszczędności czasu baza dźwięków jest zapisywana w jednym szybkim pliku, dzięki czemu program nie musi za każdym razem odczytywać wszystkich plików WAV z osobna. Wynikiem działania jest gotowy plik audio o nazwie „answer.wav”.

@@ -1,0 +1,2 @@
+# Polish_speech_synthesizer_from_letters
+
